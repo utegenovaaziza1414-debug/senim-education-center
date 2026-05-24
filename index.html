@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduPilot | демо образовательного центра</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #5c6875;
+      --line: #dce4ea;
+      --soft: #f6f8fa;
+      --paper: #ffffff;
+      --blue: #0f7bdc;
+      --green: #0d8f68;
+      --yellow: #f6b334;
+      --red: #df5b4f;
+      --shadow: 0 18px 45px rgba(24, 35, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #eef3f6;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    .sidebar {
+      background: #111b24;
+      color: #f9fbfc;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: var(--yellow);
+      color: #17212b;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 8px;
+      color: #c8d2dc;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #223141;
+      color: #ffffff;
+    }
+
+    .side-note {
+      margin-top: auto;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 14px;
+      color: #d6dee5;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.55;
+    }
+
+    .primary-action {
+      min-height: 44px;
+      white-space: nowrap;
+      border-radius: 8px;
+      padding: 0 16px;
+      color: #ffffff;
+      background: var(--blue);
+      box-shadow: 0 10px 22px rgba(15, 123, 220, 0.22);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 112px;
+      box-shadow: 0 8px 24px rgba(27, 42, 56, 0.05);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 30px;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 8px;
+      color: var(--green);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .tabs button {
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+    }
+
+    .tabs button.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(20, 35, 48, 0.08);
+    }
+
+    .lead-list {
+      display: grid;
+    }
+
+    .lead-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.7fr 0.8fr 36px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      min-height: 76px;
+    }
+
+    .lead-row:last-child {
+      border-bottom: 0;
+    }
+
+    .lead-name {
+      font-weight: 750;
+    }
+
+    .lead-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.new {
+      background: #e8f3ff;
+      color: #0a62b0;
+    }
+
+    .pill.trial {
+      background: #fff2d5;
+      color: #83560a;
+    }
+
+    .pill.paid {
+      background: #def6ee;
+      color: #0b694d;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--soft);
+      color: var(--muted);
+    }
+
+    .tools {
+      display: grid;
+      gap: 20px;
+    }
+
+    .form {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(15, 123, 220, 0.12);
+    }
+
+    .secondary-action {
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 0 14px;
+      background: #111b24;
+      color: #ffffff;
+    }
+
+    .ai-answer {
+      margin: 0 18px 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f2f7fb;
+      border: 1px solid #d8e7f2;
+      color: #293946;
+      line-height: 1.5;
+    }
+
+    .automation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .automation {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      min-height: 150px;
+    }
+
+    .automation b {
+      font-size: 16px;
+    }
+
+    .automation p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .blue {
+      background: var(--blue);
+    }
+
+    .green {
+      background: var(--green);
+    }
+
+    .yellow {
+      background: var(--yellow);
+      color: #17212b;
+    }
+
+    .red {
+      background: var(--red);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 360px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: #111b24;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 180ms ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 14px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .side-note {
+        display: none;
+      }
+
+      .workspace,
+      .dashboard,
+      .automation-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        padding: 16px;
+      }
+
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .dashboard,
+      .workspace,
+      .automation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .lead-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .tabs {
+        width: 100%;
+      }
+
+      .tabs button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">EP</div>
+        <div>EduPilot</div>
+      </div>
+
+      <nav class="nav" aria-label="Разделы демо">
+        <button class="active" type="button">⌂ Главная</button>
+        <button type="button">◎ Лиды</button>
+        <button type="button">◴ Уроки</button>
+        <button type="button">✦ ИИ</button>
+      </nav>
+
+      <div class="side-note">
+        Демо показывает, как Telegram-бот, таблица заявок и ИИ-помощник могут работать как одна простая система для учебного центра.
+      </div>
+    </aside>
+
+    <main>
+      <section class="topbar">
+        <div>
+          <h1>Центр подготовки к спецшколам</h1>
+          <p class="subtitle">Пример сайта, который можно сделать вайбкодингом: заявки сами попадают в мини-CRM, администратор видит статусы, а ИИ помогает отвечать родителям.</p>
+        </div>
+        <button class="primary-action" type="button" id="demoLeadBtn">+ Добавить демо-заявку</button>
+      </section>
+
+      <section class="dashboard" aria-label="Показатели">
+        <div class="metric">
+          <span>Новые заявки</span>
+          <strong id="newCount">12</strong>
+          <small>+4 за сегодня</small>
+        </div>
+        <div class="metric">
+          <span>Пробные уроки</span>
+          <strong>8</strong>
+          <small>3 сегодня вечером</small>
+        </div>
+        <div class="metric">
+          <span>Оплаты</span>
+          <strong>5</strong>
+          <small>конверсия 42%</small>
+        </div>
+        <div class="metric">
+          <span>Сэкономлено времени</span>
+          <strong>6 ч</strong>
+          <small>на переписке и таблицах</small>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Мини-CRM заявок</h2>
+            <div class="tabs" role="tablist" aria-label="Фильтр заявок">
+              <button class="active" type="button" data-filter="all">Все</button>
+              <button type="button" data-filter="new">Новые</button>
+              <button type="button" data-filter="trial">Пробные</button>
+            </div>
+          </div>
+          <div class="lead-list" id="leadList" aria-live="polite"></div>
+        </div>
+
+        <div class="tools">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Запись на пробный урок</h3>
+            </div>
+            <form class="form" id="leadForm">
+              <label>
+                Имя родителя
+                <input name="parent" placeholder="Например, Айгуль" required>
+              </label>
+              <label>
+                Телефон
+                <input name="phone" placeholder="+7 777 000 00 00" required>
+              </label>
+              <label>
+                Класс ребенка
+                <select name="grade">
+                  <option>3 класс</option>
+                  <option>4 класс</option>
+                  <option>5 класс</option>
+                  <option>6 класс</option>
+                </select>
+              </label>
+              <label>
+                Цель
+                <select name="goal">
+                  <option>РФМШ</option>
+                  <option>НИШ</option>
+                  <option>БИЛ</option>
+                  <option>КТЛ</option>
+                </select>
+              </label>
+              <button class="secondary-action" type="submit">Записать в CRM</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>ИИ-помощник администратора</h3>
+            </div>
+            <div class="form">
+              <label>
+                Вопрос родителя
+                <textarea id="question">Здравствуйте, сколько стоит подготовка и можно ли прийти на пробный урок?</textarea>
+              </label>
+              <button class="secondary-action" type="button" id="aiBtn">Сгенерировать ответ</button>
+            </div>
+            <p class="ai-answer" id="aiAnswer">Нажмите кнопку, и здесь появится готовый вежливый ответ для родителя.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="automation-grid" aria-label="Идеи автоматизации">
+        <article class="automation">
+          <div class="swatch blue">1</div>
+          <b>Telegram-бот</b>
+          <p>Собирает имя, телефон, класс и цель подготовки без ручной переписки.</p>
+        </article>
+        <article class="automation">
+          <div class="swatch green">2</div>
+          <b>Google Sheets</b>
+          <p>Каждая заявка автоматически появляется в таблице, как в простой CRM.</p>
+        </article>
+        <article class="automation">
+          <div class="swatch yellow">3</div>
+          <b>Напоминания</b>
+          <p>Администратор получает уведомления о пробных уроках и повторных звонках.</p>
+        </article>
+        <article class="automation">
+          <div class="swatch red">4</div>
+          <b>ИИ-ответы</b>
+          <p>Помощник быстро готовит ответы на вопросы про цену, расписание и формат.</p>
+        </article>
+        <article class="automation">
+          <div class="swatch blue">5</div>
+          <b>Диагностика</b>
+          <p>Мини-тест показывает слабые темы ученика и помогает продать программу.</p>
+        </article>
+        <article class="automation">
+          <div class="swatch green">6</div>
+          <b>Отчет руководителю</b>
+          <p>Видно, откуда пришли лиды, кто оплатил и где теряются заявки.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const leads = [
+      { parent: "Айгуль", phone: "+7 777 120 44 18", grade: "4 класс", goal: "РФМШ", source: "Instagram", status: "new" },
+      { parent: "Марат", phone: "+7 701 883 12 09", grade: "5 класс", goal: "НИШ", source: "Рекомендация", status: "trial" },
+      { parent: "Дина", phone: "+7 705 445 80 30", grade: "3 класс", goal: "БИЛ", source: "TikTok", status: "paid" },
+      { parent: "Алия", phone: "+7 778 019 15 77", grade: "6 класс", goal: "КТЛ", source: "Сайт", status: "new" }
+    ];
+
+    const statusLabels = {
+      new: "Новая",
+      trial: "Пробный урок",
+      paid: "Оплачено"
+    };
+
+    const leadList = document.querySelector("#leadList");
+    const toast = document.querySelector("#toast");
+    const newCount = document.querySelector("#newCount");
+    let currentFilter = "all";
+
+    function renderLeads() {
+      const visibleLeads = currentFilter === "all"
+        ? leads
+        : leads.filter((lead) => lead.status === currentFilter);
+
+      leadList.innerHTML = visibleLeads.map((lead) => `
+        <div class="lead-row">
+          <div>
+            <div class="lead-name">${lead.parent}</div>
+            <div class="lead-meta">${lead.phone}</div>
+          </div>
+          <div>
+            <div>${lead.grade}</div>
+            <div class="lead-meta">${lead.goal}</div>
+          </div>
+          <div class="lead-meta">${lead.source}</div>
+          <div><span class="pill ${lead.status}">${statusLabels[lead.status]}</span></div>
+          <button class="icon-btn" type="button" title="Написать родителю">↗</button>
+        </div>
+      `).join("");
+
+      newCount.textContent = leads.filter((lead) => lead.status === "new").length;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        currentFilter = button.dataset.filter;
+        renderLeads();
+      });
+    });
+
+    document.querySelector("#leadForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(event.currentTarget);
+      leads.unshift({
+        parent: formData.get("parent"),
+        phone: formData.get("phone"),
+        grade: formData.get("grade"),
+        goal: formData.get("goal"),
+        source: "Сайт",
+        status: "new"
+      });
+      event.currentTarget.reset();
+      currentFilter = "all";
+      document.querySelectorAll("[data-filter]").forEach((item) => item.classList.toggle("active", item.dataset.filter === "all"));
+      renderLeads();
+      showToast("Заявка добавлена. В реальном проекте она улетела бы в Google Sheets и Telegram.");
+    });
+
+    document.querySelector("#demoLeadBtn").addEventListener("click", () => {
+      leads.unshift({
+        parent: "Жанна",
+        phone: "+7 707 611 24 88",
+        grade: "4 класс",
+        goal: "РФМШ",
+        source: "Telegram-бот",
+        status: "new"
+      });
+      renderLeads();
+      showToast("Демо-заявка пришла из Telegram-бота.");
+    });
+
+    document.querySelector("#aiBtn").addEventListener("click", () => {
+      const question = document.querySelector("#question").value.trim();
+      const answer = question
+        ? "Здравствуйте! Да, конечно. Подготовка проходит в мини-группах, а перед стартом мы приглашаем ребенка на пробный урок и короткую диагностику. После этого подскажем подходящую группу, расписание и стоимость. Могу записать вас на ближайший пробный урок?"
+        : "Напишите вопрос родителя, и помощник подготовит аккуратный ответ.";
+
+      document.querySelector("#aiAnswer").textContent = answer;
+      showToast("ИИ подготовил текст ответа для администратора.");
+    });
+
+    renderLeads();
+  </script>
+</body>
+</html>
